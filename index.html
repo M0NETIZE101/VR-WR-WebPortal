@@ -2,368 +2,291 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🚀 Booth AR Portal - Interactive Experience</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a1a">
+    <title>Virtual World - AR Portal</title>
     
-    <!-- Meta tags for QR code sharing -->
-    <meta property="og:title" content="AR Portal Experience">
-    <meta property="og:description" content="Scan to enter our immersive virtual world">
-    <meta property="og:image" content="https://yourdomain.com/og-image.jpg">
+    <!-- Meta tags -->
+    <meta property="og:title" content="Virtual World Experience">
+    <meta property="og:description" content="Scan to enter an immersive virtual world">
+    <meta property="og:image" content="https://your-actual-domain.com/og-image.jpg">
     
-    <!-- A-Frame with AR.js -->
+    <!-- ===== EXTERNAL LIBS ===== -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ar.js@2.2.4/aframe/build/aframe-ar.min.js"></script>
     
-    <!-- A-Frame Extras -->
+    <!-- ===== A-FRAME EXTRAS (for animation-mixer) ===== -->
     <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
     
-    <link rel="stylesheet" href="styles.css">
+    <!-- ===== SHARED CSS ===== -->
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- ====== LOADING SCREEN ====== -->
-    <div id="loading-screen">
-        <div class="loader-container">
-            <div class="loader-ring"></div>
-            <div class="loader-ring"></div>
-            <div class="loader-ring"></div>
-            <p class="loader-text">🚀 Entering the Portal...</p>
-            <p class="loader-subtext">Please wait while we prepare your experience</p>
-            <div class="loader-progress">
-                <div class="progress-bar" id="progress-bar"></div>
-            </div>
+    <!-- ===== LOADING SCREEN ===== -->
+    <div id="loading">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading Virtual World</div>
+        <div class="loader-sub">Preparing your immersive experience</div>
+        <div class="loader-progress">
+            <div class="progress-fill" id="progress"></div>
         </div>
     </div>
 
-    <!-- ====== MAIN AR SCENE ====== -->
+    <!-- ===== AR SCENE ===== -->
     <a-scene 
-        id="arScene"
-        embedded 
+        id="scene"
+        embedded
         arjs="
-            sourceType: webcam; 
+            sourceType: webcam;
             debugUIEnabled: false;
             detectionMode: mono_and_matrix;
             matrixCodeType: 3x3;
         "
         vr-mode-ui="enabled: false"
         device-orientation-permission-ui="enabled: true"
-        renderer="antialias: true; alpha: true"
-        gesture-detector
+        renderer="antialias: true; alpha: true; maxCanvasWidth: 720; maxCanvasHeight: 1280;"
     >
-        <!-- ====== CAMERA ====== -->
+        <!-- ===== PRELOAD ASSETS ===== -->
+        <a-assets>
+            <!-- Brand Logo -->
+            <img id="brand-logo" src="https://placehold.co/200x100/00BCD4/FFFFFF?text=BRAND" crossorigin="anonymous">
+            
+            <!-- ===== YOUR DEER MODEL ===== -->
+            <a-asset-item id="deer-model" src="assets/models/deer.glb"></a-asset-item>
+            
+            <!-- Skybox (optional - uncomment when you have one) -->
+            <!-- <img id="skybox" src="assets/textures/skybox.jpg" crossorigin="anonymous"> -->
+        </a-assets>
+
+        <!-- ===== CAMERA ===== -->
         <a-camera 
             id="camera"
-            fov="75"
+            fov="70"
             look-controls="enabled: true"
             wasd-controls="enabled: false"
             position="0 1.6 0"
+            near="0.1"
+            far="50"
+        ></a-camera>
+
+        <!-- ===== MARKER WITH VIRTUAL WORLD ===== -->
+        <a-marker 
+            id="portal-marker"
+            type="pattern" 
+            preset="hiro"
+            smooth="true"
+            smoothCount="5"
+            smoothTolerance="0.01"
         >
-            <!-- Camera overlay for UI elements -->
-            <a-entity id="camera-overlay"></a-entity>
-        </a-camera>
-
-        <!-- ====== PORTAL GATEWAY ====== -->
-        <a-entity 
-            id="portal"
-            position="0 0 -3"
-            rotation="0 0 0"
-            scale="1 1 1"
-        >
-            <!-- Main Portal Ring -->
-            <a-torus 
-                id="portal-ring"
-                radius="1.5" 
-                tube="0.08" 
-                color="#00BCD4" 
-                material="
-                    shader: standard;
-                    opacity: 0.9;
-                    emissive: #00BCD4;
-                    emissiveIntensity: 0.5;
-                    metalness: 0.8;
-                    roughness: 0.2;
-                "
-                animation="
-                    property: rotation.y; 
-                    to: 360; 
-                    dur: 15000; 
-                    easing: linear; 
-                    loop: true;
-                "
-            ></a-torus>
-
-            <!-- Inner Portal Glow -->
-            <a-circle 
-                id="portal-glow"
-                radius="1.4"
-                color="#00BCD4"
-                material="
-                    shader: standard;
-                    transparent: true;
-                    opacity: 0.3;
-                    emissive: #00BCD4;
-                    emissiveIntensity: 0.8;
-                    side: double;
-                "
-                animation="
-                    property: scale; 
-                    to: 1.2 1.2 1.2; 
-                    dur: 2000; 
-                    dir: alternate; 
-                    loop: true;
-                "
-            ></a-circle>
-
-            <!-- Portal Particles -->
-            <a-entity id="portal-particles">
-                <a-particle-system 
-                    particle-count="200"
-                    color="#00BCD4, #4CAF50, #FF9800"
-                    size="0.04"
-                    velocity="0 0.02 0"
-                    duration="3000"
-                    position-spread="1.5 1.5 1.5"
-                    animation="
-                        property: rotation.y; 
-                        to: 360; 
-                        dur: 10000; 
-                        easing: linear; 
-                        loop: true;
+            <!-- ===== PORTAL ===== -->
+            <a-entity id="portal" position="0 0 0" rotation="-90 0 0">
+                <!-- Portal Ring -->
+                <a-torus 
+                    radius="1.2" 
+                    tube="0.06" 
+                    color="#00BCD4" 
+                    material="
+                        shader: standard;
+                        opacity: 0.9;
+                        emissive: #00BCD4;
+                        emissiveIntensity: 0.4;
+                        metalness: 0.3;
+                        roughness: 0.4;
                     "
-                ></a-particle-system>
+                    animation="property: rotation.z; to: 360; dur: 12000; easing: linear; loop: true;"
+                ></a-torus>
+
+                <!-- Portal Glow -->
+                <a-circle 
+                    radius="1.1"
+                    color="#00BCD4"
+                    material="
+                        shader: standard;
+                        transparent: true;
+                        opacity: 0.2;
+                        emissive: #00BCD4;
+                        emissiveIntensity: 0.6;
+                        side: double;
+                    "
+                    animation="property: scale; to: 1.15 1.15 1.15; dur: 1500; dir: alternate; loop: true;"
+                ></a-circle>
+
+                <!-- Brand Logo -->
+                <a-image 
+                    src="#brand-logo"
+                    position="0 0 0.1"
+                    width="1.2"
+                    height="0.6"
+                    opacity="0.9"
+                ></a-image>
+
+                <!-- ===== VIRTUAL WORLD INSIDE PORTAL ===== -->
+                <a-entity id="virtual-world">
+                    
+                    <!-- ===== YOUR DEER ===== -->
+                    <a-entity 
+                        gltf-model="#deer-model"
+                        position="0 0.1 0.5"
+                        scale="0.3 0.3 0.3"
+                        rotation="0 0 0"
+                        animation-mixer="clip: *; loop: repeat; timeScale: 0.7;"
+                    ></a-entity>
+                    
+                    <!-- Trees -->
+                    <a-entity position="-1.2 0 -0.5">
+                        <a-cylinder radius="0.08" height="0.6" color="#8D6E63"></a-cylinder>
+                        <a-sphere radius="0.3" position="0 0.6 0" color="#2E7D32"></a-sphere>
+                    </a-entity>
+                    
+                    <a-entity position="1.2 0 0">
+                        <a-cylinder radius="0.1" height="0.8" color="#8D6E63"></a-cylinder>
+                        <a-sphere radius="0.4" position="0 0.8 0" color="#388E3C"></a-sphere>
+                    </a-entity>
+                    
+                    <!-- Rocks -->
+                    <a-entity position="-0.8 0.05 -1">
+                        <a-sphere radius="0.15" color="#9E9E9E" scale="1 0.6 1"></a-sphere>
+                    </a-entity>
+                    
+                    <a-entity position="0.8 0.05 -1.2">
+                        <a-sphere radius="0.12" color="#BDBDBD" scale="1.2 0.5 0.8"></a-sphere>
+                    </a-entity>
+                    
+                    <!-- Ground -->
+                    <a-plane 
+                        width="4" height="4" 
+                        color="#4CAF50" 
+                        rotation="-90 0 0" 
+                        position="0 -0.05 0"
+                        material="roughness: 0.8; metalness: 0.1;"
+                    ></a-plane>
+                    
+                    <!-- Grass patches -->
+                    <a-entity position="-0.5 0 -0.8">
+                        <a-cylinder radius="0.3" height="0.02" color="#388E3C" opacity="0.5"></a-cylinder>
+                    </a-entity>
+                    <a-entity position="0.7 0 -0.3">
+                        <a-cylinder radius="0.25" height="0.02" color="#43A047" opacity="0.5"></a-cylinder>
+                    </a-entity>
+                    
+                </a-entity>
+
+                <!-- Label -->
+                <a-text 
+                    value="TAP TO ENTER"
+                    id="portal-label"
+                    position="0 -1.5 0"
+                    color="white"
+                    align="center"
+                    width="3"
+                    scale="0.5 0.5 0.5"
+                    animation="property: scale; to: 0.55 0.55 0.55; dur: 1000; dir: alternate; loop: true;"
+                ></a-text>
             </a-entity>
+        </a-marker>
 
-            <!-- Brand Logo in Portal -->
-            <a-image 
-                src="https://via.placeholder.com/200x100/00BCD4/FFFFFF?text=BRAND"
-                position="0 0 0.1"
-                width="1.2"
-                height="0.6"
-                opacity="0.9"
-                animation="
-                    property: scale; 
-                    to: 1.1 1.1 1.1; 
-                    dur: 3000; 
-                    dir: alternate; 
-                    loop: true;
-                "
-            ></a-image>
-
-            <!-- Portal Label -->
-            <a-text 
-                value="STEP THROUGH"
-                position="0 -1.8 0"
-                color="white"
-                align="center"
-                width="4"
-                scale="0.8 0.8 0.8"
-                animation="
-                    property: scale; 
-                    to: 0.9 0.9 0.9; 
-                    dur: 1500; 
-                    dir: alternate; 
-                    loop: true;
-                "
-            ></a-text>
+        <!-- ===== FALLBACK CONTENT ===== -->
+        <a-entity position="0 0 -3" id="fallback-content">
+            <a-torus radius="1.2" tube="0.06" color="#00BCD4" opacity="0.5" material="transparent: true;"></a-torus>
+            <a-text value="Place the marker in view" position="0 0 0.5" color="white" scale="0.4 0.4 0.4" align="center"></a-text>
+            <a-text value="to enter the virtual world" position="0 -0.3 0.5" color="rgba(255,255,255,0.7)" scale="0.3 0.3 0.3" align="center"></a-text>
         </a-entity>
 
-        <!-- ====== FLOATING PRODUCT DISPLAYS ====== -->
-        <a-entity class="product" position="2.5 0.5 -3">
-            <a-box 
-                width="0.6" height="0.6" depth="0.6"
-                color="#FF5722"
-                material="shader: standard; metalness: 0.3; roughness: 0.4;"
-                animation="
-                    property: rotation.y; 
-                    to: 360; 
-                    dur: 8000; 
-                    loop: true;
-                "
-                event-set__click="_target: #product1-info; _delay: 100"
-            ></a-box>
-            <a-text 
-                value="Product 1"
-                position="0 -0.7 0"
-                color="white"
-                align="center"
-                scale="0.4 0.4 0.4"
-            ></a-text>
-            <a-entity id="product1-info" visible="false" position="0 0.8 0">
-                <a-plane width="1.2" height="0.5" color="black" opacity="0.8"></a-plane>
-                <a-text value="✨ Premium Quality" position="0 0 0.1" color="white" scale="0.3 0.3 0.3" align="center"></a-text>
-            </a-entity>
-        </a-entity>
-
-        <a-entity class="product" position="-2.5 0.8 -3.5">
-            <a-sphere 
-                radius="0.35"
-                color="#4CAF50"
-                material="shader: standard; metalness: 0.4; roughness: 0.3;"
-                animation="
-                    property: position.y; 
-                    to: 1.2; 
-                    dur: 2000; 
-                    dir: alternate; 
-                    loop: true;
-                "
-            ></a-sphere>
-            <a-text 
-                value="Product 2"
-                position="0 -0.7 0"
-                color="white"
-                align="center"
-                scale="0.4 0.4 0.4"
-            ></a-text>
-        </a-entity>
-
-        <a-entity class="product" position="0 0.3 -4.5">
-            <a-cylinder 
-                radius="0.25" height="0.6"
-                color="#9C27B0"
-                material="shader: standard; metalness: 0.5; roughness: 0.2;"
-                animation="
-                    property: rotation.x; 
-                    to: 360; 
-                    dur: 4000; 
-                    loop: true;
-                "
-            ></a-cylinder>
-            <a-text 
-                value="Product 3"
-                position="0 -0.8 0"
-                color="white"
-                align="center"
-                scale="0.4 0.4 0.4"
-            ></a-text>
-        </a-entity>
-
-        <!-- ====== INTERACTIVE HOTSPOTS ====== -->
-        <a-entity id="hotspot-1" position="1.5 0.2 -2" class="hotspot">
-            <a-sphere radius="0.15" color="#FFC107" 
-                animation="property: scale; to: 1.5 1.5 1.5; dur: 1000; dir: alternate; loop: true;"
-                event-set__click="
-                    _target: #info-panel; 
-                    _attr: visible; 
-                    _value: true;
-                "
-            ></a-sphere>
-            <a-text value="🔍 Learn More" position="0 -0.4 0" scale="0.3 0.3 0.3" color="white"></a-text>
-        </a-entity>
-
-        <!-- ====== INFO PANEL ====== -->
-        <a-entity id="info-panel" position="0 1.5 -1.5" visible="false">
-            <a-plane width="2.5" height="1.5" color="#1a1a2e" opacity="0.9" 
-                material="shader: flat"
-                event-set__click="_target: #info-panel; _attr: visible; _value: false"
-            ></a-plane>
-            <a-text value="🎉 Welcome to Our Booth!" position="0 0.5 0.1" color="#00BCD4" scale="0.4 0.4 0.4" align="center"></a-text>
-            <a-text value="Explore our products and" position="0 0 0.1" color="white" scale="0.3 0.3 0.3" align="center"></a-text>
-            <a-text value="experience the future" position="0 -0.3 0.1" color="white" scale="0.3 0.3 0.3" align="center"></a-text>
-            <a-text value="👆 Tap to close" position="0 -0.8 0.1" color="#FFC107" scale="0.25 0.25 0.25" align="center"></a-text>
-        </a-entity>
-
-        <!-- ====== GROUND GRID ====== -->
-        <a-entity position="0 -0.5 -2" rotation="-90 0 0">
-            <a-plane 
-                width="10" height="10"
-                color="#00BCD4"
-                material="
-                    shader: standard;
-                    transparent: true;
-                    opacity: 0.05;
-                    side: double;
-                "
-            ></a-plane>
-            <a-grid-helper 
-                size="10" 
-                divisions="10" 
-                color="#00BCD4" 
-                opacity="0.15"
-            ></a-grid-helper>
-        </a-entity>
-
-        <!-- ====== AMBIENT BACKGROUND EFFECTS ====== -->
-        <a-entity position="0 2 -5">
-            <a-particle-system 
-                particle-count="100"
-                color="#FFFFFF"
-                size="0.02"
-                velocity="0 -0.001 0"
-                position-spread="8 4 8"
-                opacity="0.6"
-            ></a-particle-system>
-        </a-entity>
-
-        <!-- ====== LIGHTS ====== -->
-        <a-light type="ambient" color="#ffffff" intensity="0.5"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="1.2" position="2 5 3"></a-light>
-        <a-light type="point" color="#00BCD4" intensity="2" position="0 2 -3"></a-light>
-        <a-light type="point" color="#FF5722" intensity="1" position="3 2 -4"></a-light>
-        <a-light type="point" color="#4CAF50" intensity="1" position="-3 2 -4"></a-light>
-
-        <!-- ====== SOUND (Optional) ====== -->
-        <a-entity id="ambient-sound" sound="src: url(assets/audio/ambient.mp3); autoplay: true; loop: true; volume: 0.3;"></a-entity>
-        <a-entity id="click-sound" sound="src: url(assets/audio/click.mp3); volume: 0.5;"></a-entity>
+        <!-- ===== LIGHTS ===== -->
+        <a-light type="ambient" color="#ffffff" intensity="0.6"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="1.0" position="5 10 5"></a-light>
+        <a-light type="point" color="#00BCD4" intensity="0.5" position="0 2 -3"></a-light>
 
     </a-scene>
 
-    <!-- ====== UI OVERLAY ====== -->
-    <div id="ui-overlay">
-        <!-- Top Bar -->
-        <div id="top-bar">
-            <div id="brand-badge">
-                <span class="brand-icon">🚀</span>
-                <span class="brand-name">Booth AR</span>
+    <!-- ===== UI OVERLAY ===== -->
+    <div id="ui">
+        <div id="status-bar">
+            <div class="brand">
+                <span class="brand-icon">🌍</span>
+                <span class="brand-name">Virtual World</span>
             </div>
-            <div id="status-badge">
-                <span class="status-dot"></span>
-                <span id="status-text">Connected</span>
+            <div class="status">
+                <span class="status-dot" id="statusDot"></span>
+                <span class="status-text" id="statusText">Initializing...</span>
             </div>
         </div>
 
-        <!-- Center Action Button -->
-        <div id="action-button" class="action-btn">
-            <span class="btn-icon">🎯</span>
-            <span class="btn-text">Tap to Interact</span>
+        <div id="guidance">
+            <span class="guidance-icon">📱</span>
+            <span class="guidance-text">Scan the marker to enter the virtual world</span>
         </div>
 
-        <!-- Bottom Controls -->
-        <div id="bottom-controls">
-            <button class="ctrl-btn" id="btn-reset" onclick="resetView()">
-                <span class="ctrl-icon">🔄</span>
+        <div id="controls">
+            <button class="ctrl-btn" onclick="resetView()" aria-label="Reset view">
+                <span>🔄</span>
                 <span class="ctrl-label">Reset</span>
             </button>
-            <button class="ctrl-btn" id="btn-capture" onclick="captureScreen()">
-                <span class="ctrl-icon">📸</span>
-                <span class="ctrl-label">Capture</span>
+            
+            <button id="action-btn" onclick="activatePortal()">
+                <span>🚪</span>
+                <span>Enter</span>
             </button>
-            <button class="ctrl-btn" id="btn-info" onclick="toggleInfo()">
-                <span class="ctrl-icon">ℹ️</span>
-                <span class="ctrl-label">Info</span>
-            </button>
-            <button class="ctrl-btn" id="btn-share" onclick="shareExperience()">
-                <span class="ctrl-icon">📤</span>
+            
+            <button class="ctrl-btn" onclick="shareExperience()" aria-label="Share">
+                <span>📤</span>
                 <span class="ctrl-label">Share</span>
             </button>
         </div>
-
-        <!-- AR Guidance -->
-        <div id="ar-guidance" class="guidance-message">
-            <span class="guidance-icon">📱</span>
-            <span class="guidance-text">Move your phone to explore the portal</span>
-        </div>
     </div>
 
-    <!-- ====== QR CODE OVERLAY ====== -->
-    <div id="qr-overlay" style="display: none;">
-        <div class="qr-container">
-            <h2>📱 Scan to Join</h2>
-            <div id="qr-code"></div>
-            <p>Share this experience with others</p>
-            <button onclick="closeQR()">Close</button>
-        </div>
-    </div>
+    <!-- ===== TOAST ===== -->
+    <div id="toast"></div>
 
-    <script src="script.js"></script>
+    <!-- ===== SHARED JAVASCRIPT ===== -->
+    <script src="js/main.js"></script>
+    
+    <!-- ===== CUSTOM DEER CONTROLS ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scene = document.querySelector('a-scene');
+            
+            // ===== DEER INTERACTION =====
+            scene.addEventListener('markerFound', function() {
+                console.log('🦌 Deer is now in AR!');
+                showToast('🦌 Welcome to the virtual forest!', 'success');
+                
+                // Make deer do a little dance when detected
+                const deer = document.querySelector('[gltf-model="#deer-model"]');
+                if (deer) {
+                    deer.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1.2;');
+                    setTimeout(() => {
+                        deer.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 0.7;');
+                    }, 2000);
+                }
+            });
+            
+            // ===== CLICK ON PORTAL =====
+            const portal = document.getElementById('portal');
+            if (portal) {
+                portal.addEventListener('click', function() {
+                    console.log('🚪 Portal clicked!');
+                    showToast('🌍 Entering the virtual world...', 'info');
+                    
+                    // Portal activation animation
+                    this.setAttribute('scale', '1.3 1.3 1.3');
+                    this.setAttribute('animation', 'property: scale; to: 1 1 1; dur: 600; easing: easeOutElastic;');
+                    
+                    // Change ring color
+                    const ring = this.querySelector('a-torus');
+                    if (ring) {
+                        ring.setAttribute('color', '#4CAF50');
+                        ring.setAttribute('material', 'emissive', '#4CAF50');
+                    }
+                    
+                    // Vibrate on mobile
+                    if (navigator.vibrate) navigator.vibrate(50);
+                });
+            }
+        });
+    </script>
 </body>
 </html>
